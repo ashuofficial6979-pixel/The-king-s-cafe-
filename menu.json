@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-14T12:16:25.986Z",
+  "pizzas": [
+    {
+      "id": 1,
+      "name": "Veg Margherita",
+      "desc": "Cheese, pizza sauce, herbs",
+      "prices": {
+        "7": 149,
+        "9": 219,
+        "12": 329
+      }
+    },
+    {
+      "id": 2,
+      "name": "Cheese & Corn pizza",
+      "desc": "Mozzarella, sweet corn",
+      "prices": {
+        "7": 179,
+        "9": 259,
+        "12": 369
+      }
+    },
+    {
+      "id": 3,
+      "name": "Farmhouse pizza",
+      "desc": "Capsicum, onion, tomato, mushroom",
+      "prices": {
+        "7": 179,
+        "9": 259,
+        "12": 369
+      }
+    },
+    {
+      "id": 4,
+      "name": "Veg Extravaganza",
+      "desc": "Loaded vegetables and cheese",
+      "prices": {
+        "7": 189,
+        "9": 279,
+        "12": 379
+      }
+    },
+    {
+      "id": 5,
+      "name": "Cheese Overload",
+      "desc": "Extra mozzarella cheese",
+      "prices": {
+        "7": 199,
+        "9": 279,
+        "12": 399
+      }
+    },
+    {
+      "id": 6,
+      "name": "Cheese Stuff pizza",
+      "desc": "Cheese stuffed crust",
+      "prices": {
+        "7": 189,
+        "9": 279,
+        "12": 379
+      }
+    },
+    {
+      "id": 7,
+      "name": "Cheese Burst",
+      "desc": "Creamy cheese layer",
+      "prices": {
+        "7": 189,
+        "9": 279,
+        "12": 379
+      }
+    },
+    {
+      "id": 8,
+      "name": "Paneer Makhani",
+      "desc": "Paneer with makhani gravy",
+      "prices": {
+        "7": 199,
+        "9": 279,
+        "12": 399
+      }
+    },
+    {
+      "id": 9,
+      "name": "Peri Peri Paneer Pizza",
+      "desc": "Spicy peri peri paneer",
+      "prices": {
+        "7": 199,
+        "9": 279,
+        "12": 399
+      }
+    },
+    {
+      "id": 10,
+      "name": "The King's Special pizza",
+      "desc": "Build your own pizza",
+      "prices": {
+        "7": 99,
+        "9": 149,
+        "12": 229
+      }
+    },
+    {
+      "id": 1797250102158,
+      "name": "Cheese overload pizza",
+      "desc": "",
+      "prices": {
+        "7": 199,
+        "9": 299,
+        "12": 399
+      }
+    }
+  ],
+  "toppings": [
+    {
+      "id": 1,
+      "name": "Extra Mozzarella",
+      "prices": {
+        "7": 20,
+        "9": 30,
+        "12": 50
+      }
+    },
+    {
+      "id": 2,
+      "name": "Paneer",
+      "prices": {
+        "7": 15,
+        "9": 25,
+        "12": 40
+      }
+    },
+    {
+      "id": 3,
+      "name": "Sweet Corn",
+      "prices": {
+        "7": 10,
+        "9": 15,
+        "12": 25
+      }
+    },
+    {
+      "id": 4,
+      "name": "Capsicum",
+      "prices": {
+        "7": 5,
+        "9": 10,
+        "12": 15
+      }
+    },
+    {
+      "id": 5,
+      "name": "Onion",
+      "prices": {
+        "7": 5,
+        "9": 10,
+        "12": 15
+      }
+    },
+    {
+      "id": 6,
+      "name": "Tomato",
+      "prices": {
+        "7": 5,
+        "9": 10,
+        "12": 15
+      }
+    },
+    {
+      "id": 7,
+      "name": "Mushroom",
+      "prices": {
+        "7": 10,
+        "9": 15,
+        "12": 25
+      }
+    },
+    {
+      "id": 8,
+      "name": "Black Olives",
+      "prices": {
+        "7": 10,
+        "9": 15,
+        "12": 25
+      }
+    },
+    {
+      "id": 9,
+      "name": "Jalapeno",
+      "prices": {
+        "7": 10,
+        "9": 15,
+        "12": 25
+      }
+    },
+    {
+      "id": 10,
+      "name": "Peri Peri",
+      "prices": {
+        "7": 5,
+        "9": 10,
+        "12": 15
+      }
+    },
+    {
+      "id": 11,
+      "name": "Cheese Spread",
+      "prices": {
+        "7": 15,
+        "9": 25,
+        "12": 40
+      }
+    }
+  ],
+  "burgers": [],
+  "sandwiches": [],
+  "momos": [],
+  "starters": [],
+  "beverages": [],
+  "settings": {
+    "whatsapp": "919151379046",
+    "storeName": "The King's Cafe"
+  }
+}

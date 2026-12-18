@@ -1,28 +1,33 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>King's Cafe Admin</title>
 
 <style>
+*{box-sizing:border-box}
 body{font:15px system-ui;background:#faf5ee;color:#24170f;margin:0}
-.wrap{max-width:900px;margin:auto;padding:18px}
 header{background:#21160f;color:#f5c879;padding:18px}
-input,select,textarea{padding:12px;border:1px solid #d8c6b1;border-radius:8px;width:100%;margin:5px 0;box-sizing:border-box;font-size:16px}
-button{padding:12px 16px;border:0;border-radius:8px;background:#8f2e20;color:white;font-weight:700;margin:5px 4px 5px 0;font-size:15px}
-button.secondary{background:#55463b}
-.card{background:white;padding:18px;border:1px solid #e6d8c8;border-radius:12px;margin:12px 0}
-.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.muted{color:#76695e;font-size:13px}
-.hidden{display:none}
+.wrap{max-width:900px;margin:auto;padding:14px}
+.card{background:white;padding:16px;border:1px solid #e6d8c8;border-radius:12px;margin:12px 0}
+input{padding:12px;border:1px solid #d8c6b1;border-radius:8px;width:100%;margin:6px 0;font-size:16px}
+button{padding:12px 15px;border:0;border-radius:8px;background:#8f2e20;color:white;font-weight:700;margin:5px 4px 5px 0}
+.secondary{background:#55463b}
 .tabs{display:flex;gap:5px;flex-wrap:wrap}
 .tabs button{background:#5d5147}
-.tabs button.active{background:#c18b37;color:#1b120b}
+.tabs button.active{background:#c18b37;color:#21160f}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.hidden{display:none}
+.muted{color:#76695e;font-size:13px}
+.preview{width:150px;height:120px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #ddd}
+.item-photo{width:90px;height:75px;object-fit:cover;border-radius:8px;vertical-align:middle;margin:8px 8px 8px 0}
+.item-card{background:#fffaf4;border:1px solid #eee0d0;padding:12px;border-radius:10px;margin:10px 0}
+label{display:block;margin-top:12px;font-weight:600}
 small{color:#786b60}
 @media(max-width:600px){
-.wrap{padding:12px}
+.wrap{padding:10px}
 .row{grid-template-columns:1fr 1fr}
 .row input:first-child{grid-column:1/-1}
 }
@@ -32,8 +37,8 @@ small{color:#786b60}
 <body>
 
 <header>
-<h2>THE KING'S CAFE – Menu Admin</h2>
-<div>Manage products, prices and pizza toppings</div>
+<h2>THE KING'S CAFE</h2>
+<div>Menu & Product Photo Admin Panel</div>
 </header>
 
 <main class="wrap">
@@ -49,16 +54,26 @@ small{color:#786b60}
 <section id="panel" class="hidden">
 
 <div class="card">
-<b>Menu Editor</b>
-<p class="muted">Changes are saved to the live menu.</p>
+<h3>Menu Categories</h3>
 <div class="tabs" id="tabs"></div>
 </div>
 
 <div class="card">
+
 <h3 id="heading">Add menu item</h3>
 
-<input id="name" placeholder="Item name">
+<label>Item Name</label>
+<input id="name" placeholder="Example: Cheese Burger">
+
+<label>Description</label>
 <input id="desc" placeholder="Description (optional)">
+
+<label>Product Photo</label>
+<input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+
+<p class="muted">JPG, PNG or WebP. Maximum 4 MB.</p>
+
+<img id="photoPreview" class="preview hidden" alt="Photo preview">
 
 <div id="priceFields"></div>
 
@@ -66,16 +81,16 @@ small{color:#786b60}
 <button class="secondary" onclick="resetForm()">Clear form</button>
 
 <input id="editId" type="hidden">
+
 </div>
 
 <div class="card">
-<h3>Existing items</h3>
+<h3>Existing Items</h3>
 <div id="list"></div>
 </div>
 
 <div class="card" id="toppingCard">
-<h3>Pizza toppings</h3>
-<p class="muted">Add toppings and set separate prices for 7, 9 and 12 inch pizzas.</p>
+<h3>Pizza Toppings</h3>
 
 <input id="tname" placeholder="Topping name">
 
@@ -90,9 +105,9 @@ small{color:#786b60}
 </div>
 
 <div class="card">
-<h3>WhatsApp number</h3>
+<h3>WhatsApp Number</h3>
 <input id="wa" placeholder="91XXXXXXXXXX">
-<button onclick="saveWA()">Save WhatsApp number</button>
+<button onclick="saveWA()">Save WhatsApp Number</button>
 </div>
 
 </section>
@@ -101,12 +116,12 @@ small{color:#786b60}
 <script>
 
 const cats = {
-pizzas:"Pizza",
-burgers:"Burgers",
-sandwiches:"Sandwiches",
-momos:"Momos",
-starters:"Starters",
-beverages:"Drinks & Coffee"
+  pizzas:"Pizza",
+  burgers:"Burgers",
+  sandwiches:"Sandwiches",
+  momos:"Momos",
+  starters:"Starters",
+  beverages:"Drinks & Coffee"
 };
 
 let menu = {};
@@ -114,364 +129,442 @@ let cat = "pizzas";
 let password = "";
 
 function get(id){
-return document.getElementById(id);
-}
-
-async function api(method="GET",body){
-let r = await fetch("/.netlify/functions/menu",{
-method,
-headers:{
-"Content-Type":"application/json",
-"x-admin-password":password
-},
-body:body ? JSON.stringify(body) : undefined
-});
-
-if(!r.ok){
-throw Error(await r.text());
-}
-
-return await r.json();
+  return document.getElementById(id);
 }
 
 function prepareMenu(data){
-data = data || {};
+  data = data || {};
 
-for(let key of Object.keys(cats)){
-if(!Array.isArray(data[key])) data[key] = [];
+  Object.keys(cats).forEach(key => {
+    if(!Array.isArray(data[key])) data[key] = [];
+  });
+
+  if(!Array.isArray(data.toppings)) data.toppings = [];
+  if(!data.settings) data.settings = {};
+
+  return data;
 }
 
-if(!Array.isArray(data.toppings)) data.toppings = [];
+async function api(method="GET",body){
 
-if(!data.settings) data.settings = {};
+  const response = await fetch("/.netlify/functions/menu",{
+    method,
+    headers:{
+      "Content-Type":"application/json",
+      "x-admin-password":password
+    },
+    body:body ? JSON.stringify(body) : undefined
+  });
 
-return data;
+  if(!response.ok){
+    throw new Error(await response.text());
+  }
+
+  return response.json();
 }
 
 async function login(){
 
-password = get("pass").value;
+  password = get("pass").value;
 
-try{
+  try{
 
-menu = prepareMenu(await api());
+    menu = prepareMenu(await api());
 
-get("login").classList.add("hidden");
-get("panel").classList.remove("hidden");
+    get("login").classList.add("hidden");
+    get("panel").classList.remove("hidden");
 
-get("wa").value = menu.settings.whatsapp || "919151379046";
+    get("wa").value =
+      menu.settings.whatsapp || "919151379046";
 
-render();
+    render();
 
-}catch(e){
+  }catch(error){
 
-get("loginMsg").textContent =
-"Login failed: " + e.message;
+    get("loginMsg").textContent =
+      "Login failed: " + error.message;
 
+  }
 }
+
+function escapeHTML(value){
+
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
 
 }
 
 function render(){
 
-get("tabs").innerHTML =
-Object.entries(cats).map(([k,v]) => `
-<button class="${cat===k?'active':''}"
-onclick="changeCategory('${k}')">${v}</button>
-`).join("");
+  get("tabs").innerHTML =
+    Object.entries(cats).map(([key,value])=>`
+      <button class="${cat===key?'active':''}"
+      onclick="changeCategory('${key}')">${value}</button>
+    `).join("");
 
-get("heading").textContent = "Add / edit " + cats[cat];
+  get("heading").textContent = "Add / Edit " + cats[cat];
 
-get("toppingCard").style.display =
-cat === "pizzas" ? "block" : "none";
+  get("toppingCard").style.display =
+    cat === "pizzas" ? "block" : "none";
 
-renderPriceInputs();
-renderList();
-renderToppings();
-
+  renderPriceInputs();
+  renderList();
+  renderToppings();
 }
 
-function changeCategory(k){
-cat = k;
-resetForm();
-render();
+function changeCategory(key){
+
+  cat = key;
+  resetForm();
+  render();
 }
 
 function renderPriceInputs(){
 
-if(cat === "pizzas"){
+  if(cat === "pizzas"){
 
-get("priceFields").innerHTML = `
-<p>Pizza prices by size (₹)</p>
-<div class="row">
-<input id="p7" type="number" placeholder="7 inch">
-<input id="p9" type="number" placeholder="9 inch">
-<input id="p12" type="number" placeholder="12 inch">
-</div>`;
+    get("priceFields").innerHTML = `
+      <label>Pizza Prices (₹)</label>
+      <div class="row">
+        <input id="p7" type="number" placeholder="7 inch">
+        <input id="p9" type="number" placeholder="9 inch">
+        <input id="p12" type="number" placeholder="12 inch">
+      </div>`;
 
-}else{
+  }else{
 
-get("priceFields").innerHTML = `
-<p>Price (₹)</p>
-<input id="price" type="number" placeholder="Price">`;
+    get("priceFields").innerHTML = `
+      <label>Price (₹)</label>
+      <input id="price" type="number" placeholder="Enter price">`;
 
-}
-
+  }
 }
 
 function renderList(){
 
-get("list").innerHTML =
-(menu[cat] || []).map((x,i) => `
+  get("list").innerHTML =
+    (menu[cat] || []).map((item,index)=>`
 
-<div class="card">
-<b>${escapeHTML(x.name)}</b>
+      <div class="item-card">
 
-<small>
-${cat === "pizzas"
-? `7": ₹${x.prices?.["7"] || 0} • 9": ₹${x.prices?.["9"] || 0} • 12": ₹${x.prices?.["12"] || 0}`
-: "₹" + (x.price || 0)}
-</small>
+        ${item.imageUrl
+          ? `<img class="item-photo" src="${escapeHTML(item.imageUrl)}" alt="Product photo">`
+          : `<small>No photo uploaded</small>`}
 
-<br>
+        <b>${escapeHTML(item.name)}</b>
 
-<button onclick="editItem(${i})">Edit</button>
+        <br>
 
-<button class="secondary"
-onclick="removeItem(${i})">Delete</button>
+        <small>
+        ${cat === "pizzas"
+          ? `7": ₹${item.prices?.["7"]||0} • 9": ₹${item.prices?.["9"]||0} • 12": ₹${item.prices?.["12"]||0}`
+          : "₹" + (item.price||0)}
+        </small>
 
-</div>
+        <br>
 
-`).join("") || "<p>No items in this category yet.</p>";
+        <button onclick="editItem(${index})">Edit</button>
+        <button class="secondary" onclick="removeItem(${index})">Delete</button>
+
+      </div>
+
+    `).join("") || "<p>No items available.</p>";
 
 }
 
 function renderToppings(){
 
-get("topList").innerHTML =
-(menu.toppings || []).map((t,i) => `
+  get("topList").innerHTML =
+    (menu.toppings||[]).map((item,index)=>`
 
-<div class="card">
-<b>${escapeHTML(t.name)}</b>
+      <div class="item-card">
+        <b>${escapeHTML(item.name)}</b>
+        <small>
+        7": ₹${item.prices?.["7"]||0} •
+        9": ₹${item.prices?.["9"]||0} •
+        12": ₹${item.prices?.["12"]||0}
+        </small>
+        <button class="secondary" onclick="removeTopping(${index})">Delete</button>
+      </div>
 
-<small>
-7": ₹${t.prices?.["7"] || 0} •
-9": ₹${t.prices?.["9"] || 0} •
-12": ₹${t.prices?.["12"] || 0}
-</small>
-
-<button class="secondary"
-onclick="removeTopping(${i})">Delete</button>
-
-</div>
-
-`).join("");
-
-}
-
-function escapeHTML(value){
-
-return String(value ?? "").replace(/[&<>"']/g, c => ({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-}[c]));
+    `).join("");
 
 }
 
 function resetForm(){
 
-get("name").value = "";
-get("desc").value = "";
-get("editId").value = "";
+  get("name").value = "";
+  get("desc").value = "";
+  get("editId").value = "";
+  get("photo").value = "";
 
-get("heading").textContent = "Add " + cats[cat];
+  get("photoPreview").src = "";
+  get("photoPreview").classList.add("hidden");
 
-renderPriceInputs();
+  get("heading").textContent = "Add " + cats[cat];
 
+  renderPriceInputs();
 }
 
-function editItem(i){
+get("photo").addEventListener("change",function(){
 
-let x = menu[cat][i];
+  const file = this.files[0];
+  const preview = get("photoPreview");
 
-get("name").value = x.name || "";
-get("desc").value = x.desc || "";
-get("editId").value = i;
+  if(!file){
+    preview.src = "";
+    preview.classList.add("hidden");
+    return;
+  }
 
-renderPriceInputs();
+  if(file.size > 4 * 1024 * 1024){
+    alert("Photo must be under 4 MB.");
+    this.value = "";
+    preview.classList.add("hidden");
+    return;
+  }
 
-if(cat === "pizzas"){
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+    alert("Only JPG, PNG and WebP photos are allowed.");
+    this.value = "";
+    preview.classList.add("hidden");
+    return;
+  }
 
-get("p7").value = x.prices?.["7"] || 0;
-get("p9").value = x.prices?.["9"] || 0;
-get("p12").value = x.prices?.["12"] || 0;
+  preview.src = URL.createObjectURL(file);
+  preview.classList.remove("hidden");
 
-}else{
+});
 
-get("price").value = x.price || 0;
+async function uploadProductPhoto(file,id){
 
+  const form = new FormData();
+
+  form.append("image",file);
+  form.append("id",String(id));
+
+  const response = await fetch("/.netlify/functions/menu",{
+    method:"POST",
+    headers:{
+      "x-admin-password":password
+    },
+    body:form
+  });
+
+  if(!response.ok){
+    throw new Error(await response.text());
+  }
+
+  const result = await response.json();
+
+  return result.imageUrl;
 }
 
-get("heading").textContent = "Edit " + x.name;
+function editItem(index){
 
-window.scrollTo(0,0);
+  const item = menu[cat][index];
 
+  get("name").value = item.name || "";
+  get("desc").value = item.desc || "";
+  get("editId").value = index;
+
+  renderPriceInputs();
+
+  if(cat === "pizzas"){
+
+    get("p7").value = item.prices?.["7"] || 0;
+    get("p9").value = item.prices?.["9"] || 0;
+    get("p12").value = item.prices?.["12"] || 0;
+
+  }else{
+
+    get("price").value = item.price || 0;
+
+  }
+
+  get("photo").value = "";
+
+  if(item.imageUrl){
+    get("photoPreview").src = item.imageUrl;
+    get("photoPreview").classList.remove("hidden");
+  }else{
+    get("photoPreview").src = "";
+    get("photoPreview").classList.add("hidden");
+  }
+
+  get("heading").textContent = "Edit " + item.name;
+
+  window.scrollTo(0,0);
 }
 
 async function saveMenu(nextMenu){
 
-try{
+  try{
 
-let saved = await api("PUT",nextMenu);
+    const saved = await api("PUT",nextMenu);
 
-menu = prepareMenu(saved);
+    menu = prepareMenu(saved);
 
-alert("Menu updated successfully");
+    alert("Menu updated successfully");
 
-return true;
+    return true;
 
-}catch(e){
+  }catch(error){
 
-alert("Save failed: " + e.message);
+    alert("Save failed: " + error.message);
 
-return false;
+    return false;
 
-}
-
+  }
 }
 
 async function saveItem(){
 
-let n = get("name").value.trim();
-let d = get("desc").value.trim();
+  const nameValue = get("name").value.trim();
+  const descValue = get("desc").value.trim();
 
-if(!n){
-alert("Enter item name");
-return;
+  if(!nameValue){
+    alert("Enter item name");
+    return;
+  }
+
+  const index = get("editId").value;
+
+  const nextMenu = JSON.parse(JSON.stringify(menu));
+
+  const oldItem = index === ""
+    ? null
+    : nextMenu[cat][Number(index)];
+
+  const id = oldItem ? oldItem.id : Date.now();
+
+  const item = {
+    id,
+    name:nameValue,
+    desc:descValue,
+    imageUrl:oldItem?.imageUrl || ""
+  };
+
+  if(cat === "pizzas"){
+
+    item.prices = {
+      "7":Number(get("p7").value||0),
+      "9":Number(get("p9").value||0),
+      "12":Number(get("p12").value||0)
+    };
+
+  }else{
+
+    item.price = Number(get("price").value||0);
+
+  }
+
+  const file = get("photo").files[0];
+
+  try{
+
+    if(file){
+
+      alert("Uploading photo. Please wait...");
+
+      item.imageUrl = await uploadProductPhoto(file,id);
+
+    }
+
+    if(index === ""){
+      nextMenu[cat].push(item);
+    }else{
+      nextMenu[cat][Number(index)] = item;
+    }
+
+    if(await saveMenu(nextMenu)){
+      resetForm();
+      render();
+    }
+
+  }catch(error){
+
+    alert("Photo upload failed: " + error.message);
+
+  }
 }
 
-let i = get("editId").value;
+async function removeItem(index){
 
-let nextMenu = JSON.parse(JSON.stringify(menu));
+  if(!confirm("Delete this item?")) return;
 
-let x = {
-id: i === "" ? Date.now() : nextMenu[cat][Number(i)].id,
-name: n,
-desc: d
-};
+  const nextMenu = JSON.parse(JSON.stringify(menu));
 
-if(cat === "pizzas"){
+  nextMenu[cat].splice(index,1);
 
-x.prices = {
-"7":Number(get("p7").value || 0),
-"9":Number(get("p9").value || 0),
-"12":Number(get("p12").value || 0)
-};
-
-}else{
-
-x.price = Number(get("price").value || 0);
-
-}
-
-if(i === ""){
-
-nextMenu[cat].push(x);
-
-}else{
-
-nextMenu[cat][Number(i)] = x;
-
-}
-
-let success = await saveMenu(nextMenu);
-
-if(success){
-
-resetForm();
-render();
-
-}
-
-}
-
-async function removeItem(i){
-
-if(!confirm("Delete this item?")) return;
-
-let nextMenu = JSON.parse(JSON.stringify(menu));
-
-nextMenu[cat].splice(i,1);
-
-if(await saveMenu(nextMenu)){
-render();
-}
-
+  if(await saveMenu(nextMenu)){
+    render();
+  }
 }
 
 async function saveTopping(){
 
-let n = get("tname").value.trim();
+  const name = get("tname").value.trim();
 
-if(!n){
-alert("Enter topping name");
-return;
+  if(!name){
+    alert("Enter topping name");
+    return;
+  }
+
+  const nextMenu = JSON.parse(JSON.stringify(menu));
+
+  nextMenu.toppings.push({
+    id:Date.now(),
+    name,
+    prices:{
+      "7":Number(get("t7").value||0),
+      "9":Number(get("t9").value||0),
+      "12":Number(get("t12").value||0)
+    }
+  });
+
+  if(await saveMenu(nextMenu)){
+
+    get("tname").value = "";
+    get("t7").value = "";
+    get("t9").value = "";
+    get("t12").value = "";
+
+    render();
+
+  }
 }
 
-let nextMenu = JSON.parse(JSON.stringify(menu));
+async function removeTopping(index){
 
-nextMenu.toppings.push({
-id:Date.now(),
-name:n,
-prices:{
-"7":Number(get("t7").value || 0),
-"9":Number(get("t9").value || 0),
-"12":Number(get("t12").value || 0)
-}
-});
+  if(!confirm("Delete topping?")) return;
 
-if(await saveMenu(nextMenu)){
+  const nextMenu = JSON.parse(JSON.stringify(menu));
 
-get("tname").value = "";
-get("t7").value = "";
-get("t9").value = "";
-get("t12").value = "";
+  nextMenu.toppings.splice(index,1);
 
-render();
-
-}
-
-}
-
-async function removeTopping(i){
-
-if(!confirm("Delete topping?")) return;
-
-let nextMenu = JSON.parse(JSON.stringify(menu));
-
-nextMenu.toppings.splice(i,1);
-
-if(await saveMenu(nextMenu)){
-render();
-}
-
+  if(await saveMenu(nextMenu)){
+    render();
+  }
 }
 
 async function saveWA(){
 
-let nextMenu = JSON.parse(JSON.stringify(menu));
+  const nextMenu = JSON.parse(JSON.stringify(menu));
 
-nextMenu.settings = nextMenu.settings || {};
+  nextMenu.settings = nextMenu.settings || {};
 
-nextMenu.settings.whatsapp =
-get("wa").value.replace(/\D/g,"");
+  nextMenu.settings.whatsapp =
+    get("wa").value.replace(/\D/g,"");
 
-if(await saveMenu(nextMenu)){
-get("wa").value = nextMenu.settings.whatsapp;
-}
+  if(await saveMenu(nextMenu)){
+    get("wa").value = nextMenu.settings.whatsapp;
+  }
 
 }
 

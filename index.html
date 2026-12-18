@@ -1,30 +1,737 @@
+
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17110d"><title>The King's Cafe | Order Online</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17110d">
+<title>The King's Cafe | Order Online</title>
+
 <style>
-:root{--bg:#fffaf4;--ink:#24170f;--gold:#c78b32;--red:#8f2e20;--muted:#786b60}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,Arial}header{background:#1c140f;color:white;padding:24px 16px;text-align:center;border-bottom:4px solid var(--gold)}header h1{margin:0;font-family:Georgia,serif;font-size:30px;color:#f5c879}header p{margin:7px 0 0;color:#ead9c5}.wrap{max-width:1000px;margin:auto;padding:16px}.hero{background:linear-gradient(120deg,#3b1b13,#8b3822);color:white;padding:20px;border-radius:18px;margin:16px 0}.hero h2{margin:0 0 5px;font-family:Georgia,serif}.cats{display:flex;gap:8px;overflow:auto;padding:8px 0 14px}.cat{border:1px solid #dfcdb9;background:white;padding:10px 15px;border-radius:22px;white-space:nowrap;font-weight:700}.cat.active{background:#27180f;color:#f6c878;border-color:#27180f}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.item{background:white;border:1px solid #eadbca;border-radius:15px;padding:14px;box-shadow:0 3px 12px #4c2b1010}.item h3{margin:0 0 5px}.muted{color:var(--muted);font-size:13px}.price{font-weight:800;color:var(--red);font-size:18px}.item button,.primary{background:#8f2e20;color:white;border:0;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer}.item button{margin-top:8px}.cart{position:static;bottom:8px;background:#21160f;color:white;border:1px solid #b98b4d;border-radius:15px;padding:14px;margin-top:20px;box-shadow:0 5px 20px #0003}.cart h3{margin:0 0 8px;color:#f4c879}.cartline{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #ffffff22}.cart input,.cart textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #cdb99f;margin:5px 0}.checkout{width:100%;background:#1b9c58;color:white;border:0;border-radius:10px;padding:13px;font-weight:800;margin-top:8px}.hidden{display:none}.pill{font-size:11px;background:#f5ead9;padding:4px 7px;border-radius:20px}.sizeRow,.toppings{margin:8px 0}.toppings label{display:block;font-size:13px;padding:4px}.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:15px;z-index:5}.modal>div{background:white;border-radius:16px;padding:18px;max-width:430px;width:100%;max-height:85vh;overflow:auto}.modal select{padding:9px;width:100%;margin:5px 0}.close{float:right;background:#eee;border:0;padding:6px 10px;border-radius:8px}
-</style></head><body>
-<header><h1>THE KING'S CAFE</h1><p>Pizza • Burger • Sandwich • Momos • Coffee & More</p></header>
-<div class="wrap"><div class="hero"><h2>Good food. Great moments.</h2><div>Choose your favourites, customise toppings and send your order directly on WhatsApp.</div></div>
-<div class="cats" id="cats"></div><h2 id="sectionTitle">Our Menu</h2><div class="grid" id="products"></div>
-<div class="cart"><h3>Your Order <span id="cartCount"></span></h3><div id="cartLines">Your cart is empty.</div><div style="display:flex;justify-content:space-between;margin-top:10px;font-size:19px"><b>Total</b><b id="total">₹0</b></div><input id="custName" placeholder="Your name"><input id="custAddress" placeholder="Delivery address (if required)"><textarea id="notes" placeholder="Any special instruction"></textarea><button class="checkout" onclick="sendOrder()">Order on WhatsApp</button></div>
+:root{
+--bg:#fffaf4;
+--ink:#24170f;
+--gold:#c78b32;
+--red:#8f2e20;
+--muted:#786b60;
+}
+
+*{box-sizing:border-box}
+
+body{
+margin:0;
+background:var(--bg);
+color:var(--ink);
+font:15px system-ui,Arial;
+}
+
+header{
+background:#1c140f;
+color:white;
+padding:24px 16px;
+text-align:center;
+border-bottom:4px solid var(--gold);
+}
+
+header h1{
+margin:0;
+font-family:Georgia,serif;
+font-size:30px;
+color:#f5c879;
+}
+
+header p{
+margin:7px 0 0;
+color:#ead9c5;
+}
+
+.wrap{
+max-width:1100px;
+margin:auto;
+padding:16px;
+}
+
+.hero{
+background:linear-gradient(120deg,#3b1b13,#8b3822);
+color:white;
+padding:24px;
+border-radius:18px;
+margin:16px 0;
+}
+
+.hero h2{
+margin:0 0 5px;
+font-family:Georgia,serif;
+}
+
+.cats{
+display:flex;
+gap:8px;
+overflow:auto;
+padding:8px 0 14px;
+}
+
+.cat{
+border:1px solid #dfcdb9;
+background:white;
+padding:10px 15px;
+border-radius:22px;
+white-space:nowrap;
+font-weight:700;
+}
+
+.cat.active{
+background:#27180f;
+color:#f6c878;
+border-color:#27180f;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+gap:16px;
+}
+
+.item{
+background:white;
+border:1px solid #eadbca;
+border-radius:15px;
+overflow:hidden;
+box-shadow:0 3px 12px #4c2b1010;
+}
+
+.product-image{
+width:100%;
+height:190px;
+object-fit:cover;
+display:block;
+background:#f0e5d8;
+}
+
+.no-photo{
+height:150px;
+background:linear-gradient(135deg,#f3e5d3,#e6cba9);
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:45px;
+}
+
+.item-info{
+padding:14px;
+}
+
+.item h3{
+margin:8px 0 5px;
+font-size:18px;
+}
+
+.muted{
+color:var(--muted);
+font-size:13px;
+}
+
+.price{
+font-weight:800;
+color:var(--red);
+font-size:19px;
+margin-top:9px;
+}
+
+.pill{
+font-size:11px;
+background:#f5ead9;
+padding:4px 7px;
+border-radius:20px;
+}
+
+.item button,.primary{
+background:#8f2e20;
+color:white;
+border:0;
+border-radius:10px;
+padding:11px 14px;
+font-weight:700;
+cursor:pointer;
+}
+
+.item button{
+margin-top:10px;
+width:100%;
+}
+
+.cart{
+background:#21160f;
+color:white;
+border:1px solid #b98b4d;
+border-radius:15px;
+padding:16px;
+margin-top:22px;
+box-shadow:0 5px 20px #0003;
+}
+
+.cart h3{
+margin:0 0 8px;
+color:#f4c879;
+}
+
+.cartline{
+display:flex;
+justify-content:space-between;
+gap:8px;
+padding:8px 0;
+border-bottom:1px solid #ffffff22;
+}
+
+.cart input,.cart textarea{
+width:100%;
+padding:11px;
+border-radius:8px;
+border:1px solid #cdb99f;
+margin:5px 0;
+}
+
+.checkout{
+width:100%;
+background:#1b9c58;
+color:white;
+border:0;
+border-radius:10px;
+padding:14px;
+font-weight:800;
+margin-top:8px;
+font-size:16px;
+}
+
+.modal{
+position:fixed;
+inset:0;
+background:#0009;
+display:none;
+align-items:center;
+justify-content:center;
+padding:15px;
+z-index:5;
+}
+
+.modal>div{
+background:white;
+border-radius:16px;
+padding:18px;
+max-width:430px;
+width:100%;
+max-height:90vh;
+overflow:auto;
+}
+
+.modal-image{
+width:100%;
+height:210px;
+object-fit:cover;
+border-radius:12px;
+margin-top:12px;
+background:#f0e5d8;
+}
+
+.close{
+float:right;
+background:#eee;
+color:#24170f;
+border:0;
+padding:7px 12px;
+border-radius:8px;
+}
+
+.modal select{
+padding:10px;
+width:100%;
+margin:5px 0;
+border:1px solid #d8c6b1;
+border-radius:8px;
+}
+
+.toppings{
+margin:8px 0;
+}
+
+.toppings label{
+display:block;
+font-size:13px;
+padding:6px;
+border-bottom:1px solid #eee;
+}
+
+.toppings input{
+width:auto;
+}
+
+@media(max-width:500px){
+.grid{
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:9px;
+}
+.product-image{
+height:135px;
+}
+.item-info{
+padding:10px;
+}
+.item h3{
+font-size:15px;
+}
+.hero{
+padding:18px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>THE KING'S CAFE</h1>
+<p>Pizza • Burger • Sandwich • Momos • Coffee & More</p>
+</header>
+
+<div class="wrap">
+
+<div class="hero">
+<h2>Good food. Great moments.</h2>
+<div>Choose your favourites, customise toppings and send your order directly on WhatsApp.</div>
 </div>
-<div class="modal" id="modal"><div><button class="close" onclick="closeModal()">Close</button><h2 id="modalName"></h2><p class="muted" id="modalDesc"></p><div id="customFields"></div><button class="primary" onclick="addConfigured()">Add to order</button></div></div>
+
+<div class="cats" id="cats"></div>
+
+<h2 id="sectionTitle">Our Menu</h2>
+
+<div class="grid" id="products"></div>
+
+<div class="cart">
+
+<h3>Your Order <span id="cartCount"></span></h3>
+
+<div id="cartLines">Your cart is empty.</div>
+
+<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:19px">
+<b>Total</b>
+<b id="total">₹0</b>
+</div>
+
+<input id="custName" placeholder="Your name">
+<input id="custAddress" placeholder="Delivery address (if required)">
+<textarea id="notes" placeholder="Any special instruction"></textarea>
+
+<button class="checkout" onclick="sendOrder()">
+Order on WhatsApp
+</button>
+
+</div>
+</div>
+
+<div class="modal" id="modal">
+<div>
+
+<button class="close" onclick="closeModal()">Close</button>
+
+<img id="modalImage" class="modal-image" style="display:none" alt="Product photo">
+
+<h2 id="modalName"></h2>
+
+<p class="muted" id="modalDesc"></p>
+
+<div id="customFields"></div>
+
+<button class="primary" onclick="addConfigured()">
+Add to order
+</button>
+
+</div>
+</div>
+
 <script>
-const labels={pizzas:"Pizza",burgers:"Burgers",sandwiches:"Sandwiches",momos:"Momos",starters:"Starters",beverages:"Drinks & Coffee"};
-let menu={},category="pizzas",cart=[],chosen=null;
+
+const labels={
+pizzas:"Pizza",
+burgers:"Burgers",
+sandwiches:"Sandwiches",
+momos:"Momos",
+starters:"Starters",
+beverages:"Drinks & Coffee"
+};
+
+let menu={};
+let category="pizzas";
+let cart=[];
+let chosen=null;
+
 const rupees=n=>"₹"+Number(n||0).toFixed(0);
-async function load(){try{let r=await fetch("/.netlify/functions/menu");menu=r.ok?await r.json():{};}catch(e){menu={};}if(!Object.keys(menu).length){let r=await fetch("./menu.json");menu=await r.json()}renderCats();renderProducts()}
-function renderCats(){let keys=Object.keys(labels);document.getElementById("cats").innerHTML=keys.map(k=>`<button class="cat ${category===k?'active':''}" onclick="category='${k}';renderCats();renderProducts()">${labels[k]}</button>`).join("")}
-function items(){return menu[category]||[]}
-function renderProducts(){document.getElementById("sectionTitle").textContent=labels[category];let arr=items();document.getElementById("products").innerHTML=arr.length?arr.map((p,i)=>{let price=p.price??p.prices?.["7"]??0;return `<article class="item"><span class="pill">${labels[category]}</span><h3>${esc(p.name)}</h3><p class="muted">${esc(p.desc||"Freshly prepared at The King's Cafe")}</p><div class="price">${category==="pizzas"?"Starting ":""}${rupees(price)}</div><button onclick="openItem(${i})">Customise / Add</button></article>`}).join(""):'<p class="muted">Menu items will be added soon. Please check back!</p>'}
-function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function openItem(i){chosen=items()[i];let f=document.getElementById("customFields");document.getElementById("modalName").textContent=chosen.name;document.getElementById("modalDesc").textContent=chosen.desc||"";
-let html="";if(category==="pizzas"&&chosen.prices){html+='<label>Pizza size</label><select id="size">'+Object.entries(chosen.prices).map(([s,p])=>`<option value="${s}">${s}" • ${rupees(p)}</option>`).join("")+'</select>'}else{html+=`<p>Price: <b>${rupees(chosen.price||0)}</b></p>`}
-if(category==="pizzas"&&(menu.toppings||[]).length){html+='<h3>Extra toppings</h3><div class="toppings">'+menu.toppings.map((t,i)=>`<label><input type="checkbox" class="top" value="${i}"> ${esc(t.name)} <span class="muted">(+${rupees(t.prices?.[document.getElementById("size")?.value||"7"]??t.price??0)})</span></label>`).join("")+'</div>'}
-html+='<label>Quantity</label><select id="qty">'+[1,2,3,4,5,6,7,8,9,10].map(n=>`<option>${n}</option>`).join("")+'</select>';f.innerHTML=html;document.getElementById("modal").style.display="flex"}
-function closeModal(){document.getElementById("modal").style.display="none"}
-function addConfigured(){let size=document.getElementById("size")?.value||null,qty=Number(document.getElementById("qty").value),base=chosen.prices?Number(chosen.prices[size]):Number(chosen.price||0),tops=[];if(category==="pizzas")document.querySelectorAll(".top:checked").forEach(x=>{let t=menu.toppings[Number(x.value)],cost=t.prices?.[size]??t.price??0;tops.push({name:t.name,price:Number(cost)})});let each=base+tops.reduce((s,t)=>s+t.price,0);cart.push({name:chosen.name,category:labels[category],size,tops,qty,each,total:each*qty});closeModal();renderCart()}
-function renderCart(){document.getElementById("cartCount").textContent=cart.length?`(${cart.reduce((s,x)=>s+x.qty,0)} items)`:"";document.getElementById("cartLines").innerHTML=cart.length?cart.map((x,i)=>`<div class="cartline"><span>${x.qty} × ${esc(x.name)} ${x.size?`(${x.size}")`:""}<br><small>${x.tops.map(t=>esc(t.name)).join(", ")}</small></span><span>${rupees(x.total)} <button onclick="cart.splice(${i},1);renderCart()" style="background:#633;color:white;border:0;border-radius:6px">×</button></span></div>`).join(""):"Your cart is empty.";document.getElementById("total").textContent=rupees(cart.reduce((s,x)=>s+x.total,0))}
-function sendOrder(){if(!cart.length){alert("Please add an item first.");return}let name=document.getElementById("custName").value.trim(),address=document.getElementById("custAddress").value.trim(),notes=document.getElementById("notes").value.trim();let msg=`*THE KING'S CAFE – NEW ORDER*%0AName: ${encodeURIComponent(name||"Not provided")}%0A`;cart.forEach(x=>{msg+=`%0A• ${x.qty} x ${encodeURIComponent(x.name)} ${x.size?`(${x.size}")`:""} – ${rupees(x.total)}%0A  Toppings: ${encodeURIComponent(x.tops.map(t=>t.name).join(", ")||"None")}`});msg+=`%0A%0A*TOTAL: ${rupees(cart.reduce((s,x)=>s+x.total,0))}*%0AAddress: ${encodeURIComponent(address||"Not provided")}%0ANote: ${encodeURIComponent(notes||"None")}`;window.open(`https://wa.me/${menu.settings?.whatsapp||"919151379046"}?text=${msg}`,"_blank")}
+
+function esc(s){
+return String(s||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+}
+
+async function load(){
+
+try{
+
+let r=await fetch("/.netlify/functions/menu");
+
+if(!r.ok) throw new Error("Menu loading failed");
+
+menu=await r.json();
+
+}catch(e){
+
+try{
+let r=await fetch("./menu.json");
+menu=await r.json();
+}catch(error){
+menu={};
+}
+
+}
+
+renderCats();
+renderProducts();
+
+}
+
+function renderCats(){
+
+let keys=Object.keys(labels);
+
+document.getElementById("cats").innerHTML=
+keys.map(k=>`
+<button class="cat ${category===k?'active':''}"
+onclick="changeCategory('${k}')">
+${labels[k]}
+</button>
+`).join("");
+
+}
+
+function changeCategory(k){
+
+category=k;
+renderCats();
+renderProducts();
+
+}
+
+function items(){
+
+return Array.isArray(menu[category])?menu[category]:[];
+
+}
+
+function photoHTML(p){
+
+if(p.imageUrl){
+
+return `
+<img
+class="product-image"
+src="${esc(p.imageUrl)}"
+alt="${esc(p.name)}"
+loading="lazy"
+onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+>
+<div class="no-photo" style="display:none">🍕</div>
+`;
+
+}
+
+return `<div class="no-photo">🍕</div>`;
+
+}
+
+function renderProducts(){
+
+document.getElementById("sectionTitle").textContent=labels[category];
+
+let arr=items();
+
+document.getElementById("products").innerHTML=
+
+arr.length?
+
+arr.map((p,i)=>{
+
+let price=p.price??p.prices?.["7"]??0;
+
+return `
+
+<article class="item">
+
+${photoHTML(p)}
+
+<div class="item-info">
+
+<span class="pill">${labels[category]}</span>
+
+<h3>${esc(p.name)}</h3>
+
+<p class="muted">
+${esc(p.desc||"Freshly prepared at The King's Cafe")}
+</p>
+
+<div class="price">
+${category==="pizzas"?"Starting ":""}${rupees(price)}
+</div>
+
+<button onclick="openItem(${i})">
+Customise / Add
+</button>
+
+</div>
+</article>
+
+`;
+
+}).join("")
+
+:'<p class="muted">Menu items will be added soon. Please check back!</p>';
+
+}
+
+function openItem(i){
+
+chosen=items()[i];
+
+let f=document.getElementById("customFields");
+
+document.getElementById("modalName").textContent=chosen.name;
+
+document.getElementById("modalDesc").textContent=chosen.desc||"";
+
+let modalImage=document.getElementById("modalImage");
+
+if(chosen.imageUrl){
+
+modalImage.src=chosen.imageUrl;
+modalImage.style.display="block";
+
+}else{
+
+modalImage.src="";
+modalImage.style.display="none";
+
+}
+
+let html="";
+
+if(category==="pizzas"&&chosen.prices){
+
+html+=`
+<label>Pizza size</label>
+<select id="size" onchange="updateToppingPrices()">
+${Object.entries(chosen.prices).map(([s,p])=>
+`<option value="${s}">${s}" • ${rupees(p)}</option>`
+).join("")}
+</select>
+`;
+
+}else{
+
+html+=`<p>Price: <b>${rupees(chosen.price||0)}</b></p>`;
+
+}
+
+if(category==="pizzas"&&(menu.toppings||[]).length){
+
+html+=`
+<h3>Extra toppings</h3>
+<div class="toppings" id="toppingOptions">
+${menu.toppings.map((t,i)=>`
+
+<label>
+<input type="checkbox" class="top" value="${i}">
+${esc(t.name)}
+<span class="muted">(+${rupees(t.prices?.["7"]??t.price??0)})</span>
+</label>
+
+`).join("")}
+</div>
+`;
+
+}
+
+html+=`
+<label>Quantity</label>
+<select id="qty">
+${[1,2,3,4,5,6,7,8,9,10].map(n=>
+`<option>${n}</option>`
+).join("")}
+</select>
+`;
+
+f.innerHTML=html;
+
+document.getElementById("modal").style.display="flex";
+
+}
+
+function updateToppingPrices(){
+
+let size=document.getElementById("size")?.value||"7";
+
+document.querySelectorAll("#toppingOptions label").forEach((label,i)=>{
+
+let t=menu.toppings[i];
+
+let price=t.prices?.[size]??t.price??0;
+
+let span=label.querySelector("span");
+
+if(span) span.textContent="(+"+rupees(price)+")";
+
+});
+
+}
+
+function closeModal(){
+
+document.getElementById("modal").style.display="none";
+
+}
+
+function addConfigured(){
+
+let size=document.getElementById("size")?.value||null;
+
+let qty=Number(document.getElementById("qty").value);
+
+let base=chosen.prices
+?Number(chosen.prices[size])
+:Number(chosen.price||0);
+
+let tops=[];
+
+if(category==="pizzas"){
+
+document.querySelectorAll(".top:checked").forEach(x=>{
+
+let t=menu.toppings[Number(x.value)];
+
+let cost=t.prices?.[size]??t.price??0;
+
+tops.push({
+name:t.name,
+price:Number(cost)
+});
+
+});
+
+}
+
+let each=base+tops.reduce((s,t)=>s+t.price,0);
+
+cart.push({
+
+name:chosen.name,
+category:labels[category],
+size,
+tops,
+qty,
+each,
+total:each*qty
+
+});
+
+closeModal();
+renderCart();
+
+}
+
+function renderCart(){
+
+document.getElementById("cartCount").textContent=
+
+cart.length?
+`(${cart.reduce((s,x)=>s+x.qty,0)} items)`:"";
+
+document.getElementById("cartLines").innerHTML=
+
+cart.length?
+
+cart.map((x,i)=>`
+
+<div class="cartline">
+
+<span>
+${x.qty} × ${esc(x.name)}
+${x.size?`(${x.size}")`:""}
+<br>
+<small>
+${x.tops.map(t=>esc(t.name)).join(", ")}
+</small>
+</span>
+
+<span>
+${rupees(x.total)}
+
+<button
+onclick="cart.splice(${i},1);renderCart()"
+style="background:#633;color:white;border:0;border-radius:6px">
+×
+</button>
+
+</span>
+
+</div>
+
+`).join("")
+
+:"Your cart is empty.";
+
+document.getElementById("total").textContent=
+
+rupees(cart.reduce((s,x)=>s+x.total,0));
+
+}
+
+function sendOrder(){
+
+if(!cart.length){
+
+alert("Please add an item first.");
+return;
+
+}
+
+let name=document.getElementById("custName").value.trim();
+
+let address=document.getElementById("custAddress").value.trim();
+
+let notes=document.getElementById("notes").value.trim();
+
+let msg=`*THE KING'S CAFE – NEW ORDER*%0AName: ${encodeURIComponent(name||"Not provided")}%0A`;
+
+cart.forEach(x=>{
+
+msg+=`%0A• ${x.qty} x ${encodeURIComponent(x.name)} ${x.size?`(${x.size}")`:""} – ${rupees(x.total)}%0A Toppings: ${encodeURIComponent(x.tops.map(t=>t.name).join(", ")||"None")}`;
+
+});
+
+msg+=`%0A%0A*TOTAL: ${rupees(cart.reduce((s,x)=>s+x.total,0))}*%0AAddress: ${encodeURIComponent(address||"Not provided")}%0ANote: ${encodeURIComponent(notes||"None")}`;
+
+let number=menu.settings?.whatsapp||"919151379046";
+
+window.open(
+`https://wa.me/${number}?text=${msg}`,
+"_blank"
+);
+
+}
+
 load();
-</script></body></html>
+
+</script>
+</body>
+</html>

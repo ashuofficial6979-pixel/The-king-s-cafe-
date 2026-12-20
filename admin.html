@@ -26,6 +26,7 @@ button{padding:12px 15px;border:0;border-radius:8px;background:#8f2e20;color:whi
 .item-card{background:#fffaf4;border:1px solid #eee0d0;padding:12px;border-radius:10px;margin:10px 0}
 label{display:block;margin-top:12px;font-weight:600}
 small{color:#786b60}
+.debug{background:#eaf4ff;border:1px solid #9bc5ed;padding:12px;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:600px){
 .wrap{padding:10px}
 .row{grid-template-columns:1fr 1fr}
@@ -59,7 +60,12 @@ small{color:#786b60}
 </div>
 
 <div class="card">
+<h3>Category Debug Information</h3>
+<div id="debug" class="debug">Loading information...</div>
+<button class="secondary" onclick="refreshMenu()">Refresh Menu Data</button>
+</div>
 
+<div class="card">
 <h3 id="heading">Add menu item</h3>
 
 <label>Item Name</label>
@@ -81,7 +87,6 @@ small{color:#786b60}
 <button class="secondary" onclick="resetForm()">Clear form</button>
 
 <input id="editId" type="hidden">
-
 </div>
 
 <div class="card">
@@ -91,15 +96,12 @@ small{color:#786b60}
 
 <div class="card" id="toppingCard">
 <h3>Pizza Toppings</h3>
-
 <input id="tname" placeholder="Topping name">
-
 <div class="row">
 <input id="t7" type="number" placeholder="7 inch ₹">
 <input id="t9" type="number" placeholder="9 inch ₹">
 <input id="t12" type="number" placeholder="12 inch ₹">
 </div>
-
 <button onclick="saveTopping()">Add topping</button>
 <div id="topList"></div>
 </div>
@@ -115,458 +117,418 @@ small{color:#786b60}
 
 <script>
 
-const cats = {
-  pizzas:"Pizza",
-  burgers:"Burgers",
-  sandwiches:"Sandwiches",
-  momos:"Momos",
-  starters:"Starters",
-  beverages:"Drinks & Coffee"
+const cats={
+pizzas:"Pizza",
+burgers:"Burgers",
+sandwiches:"Sandwiches",
+momos:"Momos",
+starters:"Starters",
+beverages:"Drinks & Coffee"
 };
 
-let menu = {};
-let cat = "pizzas";
-let password = "";
+let menu={};
+let cat="pizzas";
+let password="";
+let busy=false;
 
 function get(id){
-  return document.getElementById(id);
+return document.getElementById(id);
 }
 
 function prepareMenu(data){
-  data = data || {};
+data=data||{};
 
-  Object.keys(cats).forEach(key => {
-    if(!Array.isArray(data[key])) data[key] = [];
-  });
+Object.keys(cats).forEach(key=>{
+if(!Array.isArray(data[key])) data[key]=[];
+});
 
-  if(!Array.isArray(data.toppings)) data.toppings = [];
-  if(!data.settings) data.settings = {};
+if(!Array.isArray(data.toppings)) data.toppings=[];
+if(!data.settings) data.settings={};
 
-  return data;
+return data;
 }
 
 async function api(method="GET",body){
 
-  const response = await fetch("/.netlify/functions/menu",{
-    method,
-    headers:{
-      "Content-Type":"application/json",
-      "x-admin-password":password
-    },
-    body:body ? JSON.stringify(body) : undefined
-  });
+const response=await fetch("/.netlify/functions/menu",{
+method,
+cache:"no-store",
+headers:{
+"Content-Type":"application/json",
+"x-admin-password":password
+},
+body:body?JSON.stringify(body):undefined
+});
 
-  if(!response.ok){
-    throw new Error(await response.text());
-  }
+if(!response.ok){
+throw new Error(await response.text());
+}
 
-  return response.json();
+return response.json();
 }
 
 async function login(){
 
-  password = get("pass").value;
+password=get("pass").value;
 
-  try{
+try{
+menu=prepareMenu(await api());
 
-    menu = prepareMenu(await api());
+get("login").classList.add("hidden");
+get("panel").classList.remove("hidden");
 
-    get("login").classList.add("hidden");
-    get("panel").classList.remove("hidden");
+get("wa").value=menu.settings.whatsapp||"";
 
-    get("wa").value =
-      menu.settings.whatsapp || "918528243623";
+render();
 
-    render();
-
-  }catch(error){
-
-    get("loginMsg").textContent =
-      "Login failed: " + error.message;
-
-  }
+}catch(error){
+get("loginMsg").textContent="Login failed: "+error.message;
+}
 }
 
 function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+}
 
-  return String(value ?? "").replace(/[&<>"']/g,c=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  }[c]));
+function showDebug(){
 
+const data=menu[cat];
+const valid=Array.isArray(data);
+
+get("debug").textContent=
+"Selected Category: "+cat+
+"\nCategory Name: "+cats[cat]+
+"\nData Type: "+(valid?"Array":"Invalid")+
+"\nTotal Items: "+(valid?data.length:0)+
+"\nItem Names: "+(valid?data.map(x=>x.name).join(", "):"Invalid data")+
+"\n\nAll Category Counts:\n"+
+Object.keys(cats).map(k=>
+cats[k]+": "+(Array.isArray(menu[k])?menu[k].length:"Invalid")
+).join("\n");
 }
 
 function render(){
 
-  get("tabs").innerHTML =
-    Object.entries(cats).map(([key,value])=>`
-      <button class="${cat===key?'active':''}"
-      onclick="changeCategory('${key}')">${value}</button>
-    `).join("");
+get("tabs").innerHTML=
+Object.entries(cats).map(([key,value])=>`
+<button class="${cat===key?'active':''}"
+onclick="changeCategory('${key}')">${value}</button>
+`).join("");
 
-  get("heading").textContent = "Add / Edit " + cats[cat];
+get("heading").textContent="Add / Edit "+cats[cat];
 
-  get("toppingCard").style.display =
-    cat === "pizzas" ? "block" : "none";
+get("toppingCard").style.display=cat==="pizzas"?"block":"none";
 
-  renderPriceInputs();
-  renderList();
-  renderToppings();
+renderPriceInputs();
+renderList();
+renderToppings();
+showDebug();
 }
 
 function changeCategory(key){
 
-  cat = key;
-  resetForm();
-  render();
+if(!Object.hasOwn(cats,key))return;
+
+cat=key;
+
+resetForm();
+render();
 }
 
 function renderPriceInputs(){
 
-  if(cat === "pizzas"){
-
-    get("priceFields").innerHTML = `
-      <label>Pizza Prices (₹)</label>
-      <div class="row">
-        <input id="p7" type="number" placeholder="7 inch">
-        <input id="p9" type="number" placeholder="9 inch">
-        <input id="p12" type="number" placeholder="12 inch">
-      </div>`;
-
-  }else{
-
-    get("priceFields").innerHTML = `
-      <label>Price (₹)</label>
-      <input id="price" type="number" placeholder="Enter price">`;
-
-  }
+if(cat==="pizzas"){
+get("priceFields").innerHTML=`
+<label>Pizza Prices (₹)</label>
+<div class="row">
+<input id="p7" type="number" placeholder="7 inch">
+<input id="p9" type="number" placeholder="9 inch">
+<input id="p12" type="number" placeholder="12 inch">
+</div>`;
+}else{
+get("priceFields").innerHTML=`
+<label>Price (₹)</label>
+<input id="price" type="number" placeholder="Enter price">`;
+}
 }
 
 function renderList(){
-  console.log("CATEGORY:", cat, "DATA:", menu[cat]);
 
-  get("list").innerHTML =
-    (menu[cat] || []).map((item,index)=>`
+const data=menu[cat];
 
-      <div class="item-card">
-
-        ${item.imageUrl
-          ? `<img class="item-photo" src="${escapeHTML(item.imageUrl)}" alt="Product photo">`
-          : `<small>No photo uploaded</small>`}
-
-        <b>${escapeHTML(item.name)}</b>
-
-        <br>
-
-        <small>
-        ${cat === "pizzas"
-          ? `7": ₹${item.prices?.["7"]||0} • 9": ₹${item.prices?.["9"]||0} • 12": ₹${item.prices?.["12"]||0}`
-          : "₹" + (item.price||0)}
-        </small>
-
-        <br>
-
-        <button onclick="editItem(${index})">Edit</button>
-        <button class="secondary" onclick="removeItem(${index})">Delete</button>
-
-      </div>
-
-    `).join("") || "<p>No items available.</p>";
-
+get("list").innerHTML=data.map((item,index)=>`
+<div class="item-card">
+${item.imageUrl
+?`<img class="item-photo" src="${escapeHTML(item.imageUrl)}" alt="Product photo">`
+:"<small>No photo uploaded</small>"}
+<b>${escapeHTML(item.name)}</b>
+<br>
+<small>${cat==="pizzas"
+?`7": ₹${item.prices?.["7"]||0} • 9": ₹${item.prices?.["9"]||0} • 12": ₹${item.prices?.["12"]||0}`
+:"₹"+(item.price||0)}</small>
+<br>
+<button onclick="editItem(${index})">Edit</button>
+<button class="secondary" onclick="removeItem(${index})">Delete</button>
+</div>
+`).join("")||"<p>No items available.</p>";
 }
 
 function renderToppings(){
 
-  get("topList").innerHTML =
-    (menu.toppings||[]).map((item,index)=>`
-
-      <div class="item-card">
-        <b>${escapeHTML(item.name)}</b>
-        <small>
-        7": ₹${item.prices?.["7"]||0} •
-        9": ₹${item.prices?.["9"]||0} •
-        12": ₹${item.prices?.["12"]||0}
-        </small>
-        <button class="secondary" onclick="removeTopping(${index})">Delete</button>
-      </div>
-
-    `).join("");
-
+get("topList").innerHTML=(menu.toppings||[]).map((item,index)=>`
+<div class="item-card">
+<b>${escapeHTML(item.name)}</b>
+<small>
+7": ₹${item.prices?.["7"]||0} •
+9": ₹${item.prices?.["9"]||0} •
+12": ₹${item.prices?.["12"]||0}
+</small>
+<button class="secondary" onclick="removeTopping(${index})">Delete</button>
+</div>
+`).join("");
 }
 
 function resetForm(){
 
-  get("name").value = "";
-  get("desc").value = "";
-  get("editId").value = "";
-  get("photo").value = "";
+get("name").value="";
+get("desc").value="";
+get("editId").value="";
+get("photo").value="";
+get("photoPreview").src="";
+get("photoPreview").classList.add("hidden");
 
-  get("photoPreview").src = "";
-  get("photoPreview").classList.add("hidden");
+get("heading").textContent="Add "+cats[cat];
 
-  get("heading").textContent = "Add " + cats[cat];
-
-  renderPriceInputs();
+renderPriceInputs();
 }
 
 get("photo").addEventListener("change",function(){
 
-  const file = this.files[0];
-  const preview = get("photoPreview");
+const file=this.files[0];
+const preview=get("photoPreview");
 
-  if(!file){
-    preview.src = "";
-    preview.classList.add("hidden");
-    return;
-  }
+if(!file){
+preview.src="";
+preview.classList.add("hidden");
+return;
+}
 
-  if(file.size > 4 * 1024 * 1024){
-    alert("Photo must be under 4 MB.");
-    this.value = "";
-    preview.classList.add("hidden");
-    return;
-  }
+if(file.size>4*1024*1024){
+alert("Photo must be under 4 MB.");
+this.value="";
+preview.classList.add("hidden");
+return;
+}
 
-  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
-    alert("Only JPG, PNG and WebP photos are allowed.");
-    this.value = "";
-    preview.classList.add("hidden");
-    return;
-  }
+if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+alert("Only JPG, PNG and WebP photos allowed.");
+this.value="";
+preview.classList.add("hidden");
+return;
+}
 
-  preview.src = URL.createObjectURL(file);
-  preview.classList.remove("hidden");
-
+preview.src=URL.createObjectURL(file);
+preview.classList.remove("hidden");
 });
 
 async function uploadProductPhoto(file,id){
 
-  const form = new FormData();
+const form=new FormData();
+form.append("image",file);
+form.append("id",String(id));
 
-  form.append("image",file);
-  form.append("id",String(id));
+const response=await fetch("/.netlify/functions/menu",{
+method:"POST",
+headers:{"x-admin-password":password},
+body:form
+});
 
-  const response = await fetch("/.netlify/functions/menu",{
-    method:"POST",
-    headers:{
-      "x-admin-password":password
-    },
-    body:form
-  });
+if(!response.ok)throw new Error(await response.text());
 
-  if(!response.ok){
-    throw new Error(await response.text());
-  }
-
-  const result = await response.json();
-
-  return result.imageUrl;
+const result=await response.json();
+return result.imageUrl;
 }
 
 function editItem(index){
 
-  const item = menu[cat][index];
+const item=menu[cat][index];
 
-  get("name").value = item.name || "";
-  get("desc").value = item.desc || "";
-  get("editId").value = index;
+get("name").value=item.name||"";
+get("desc").value=item.desc||"";
+get("editId").value=index;
 
-  renderPriceInputs();
+renderPriceInputs();
 
-  if(cat === "pizzas"){
+if(cat==="pizzas"){
+get("p7").value=item.prices?.["7"]||0;
+get("p9").value=item.prices?.["9"]||0;
+get("p12").value=item.prices?.["12"]||0;
+}else{
+get("price").value=item.price||0;
+}
 
-    get("p7").value = item.prices?.["7"] || 0;
-    get("p9").value = item.prices?.["9"] || 0;
-    get("p12").value = item.prices?.["12"] || 0;
+if(item.imageUrl){
+get("photoPreview").src=item.imageUrl;
+get("photoPreview").classList.remove("hidden");
+}else{
+get("photoPreview").src="";
+get("photoPreview").classList.add("hidden");
+}
 
-  }else{
-
-    get("price").value = item.price || 0;
-
-  }
-
-  get("photo").value = "";
-
-  if(item.imageUrl){
-    get("photoPreview").src = item.imageUrl;
-    get("photoPreview").classList.remove("hidden");
-  }else{
-    get("photoPreview").src = "";
-    get("photoPreview").classList.add("hidden");
-  }
-
-  get("heading").textContent = "Edit " + item.name;
-
-  window.scrollTo(0,0);
+get("heading").textContent="Edit "+item.name;
+window.scrollTo(0,0);
 }
 
 async function saveMenu(nextMenu){
 
-  try{
+if(busy)return false;
+busy=true;
 
-    const saved = await api("PUT",nextMenu);
-
-    menu = prepareMenu(saved);
-
-    alert("Menu updated successfully");
-
-    return true;
-
-  }catch(error){
-
-    alert("Save failed: " + error.message);
-
-    return false;
-
-  }
+try{
+const saved=await api("PUT",nextMenu);
+menu=prepareMenu(saved);
+alert("Menu updated successfully");
+return true;
+}catch(error){
+alert("Save failed: "+error.message);
+return false;
+}finally{
+busy=false;
+}
 }
 
 async function saveItem(){
 
-  const nameValue = get("name").value.trim();
-  const descValue = get("desc").value.trim();
+const nameValue=get("name").value.trim();
+const descValue=get("desc").value.trim();
 
-  if(!nameValue){
-    alert("Enter item name");
-    return;
-  }
+if(!nameValue){
+alert("Enter item name");
+return;
+}
 
-  const index = get("editId").value;
+const index=get("editId").value;
+const nextMenu=JSON.parse(JSON.stringify(menu));
 
-  const nextMenu = JSON.parse(JSON.stringify(menu));
+const oldItem=index===""?null:nextMenu[cat][Number(index)];
+const id=oldItem?oldItem.id:Date.now();
 
-  const oldItem = index === ""
-    ? null
-    : nextMenu[cat][Number(index)];
+const item={
+id,
+name:nameValue,
+desc:descValue,
+imageUrl:oldItem?.imageUrl||""
+};
 
-  const id = oldItem ? oldItem.id : Date.now();
+if(cat==="pizzas"){
+item.prices={
+"7":Number(get("p7").value||0),
+"9":Number(get("p9").value||0),
+"12":Number(get("p12").value||0)
+};
+}else{
+item.price=Number(get("price").value||0);
+}
 
-  const item = {
-    id,
-    name:nameValue,
-    desc:descValue,
-    imageUrl:oldItem?.imageUrl || ""
-  };
+const file=get("photo").files[0];
 
-  if(cat === "pizzas"){
+try{
 
-    item.prices = {
-      "7":Number(get("p7").value||0),
-      "9":Number(get("p9").value||0),
-      "12":Number(get("p12").value||0)
-    };
+if(file){
+item.imageUrl=await uploadProductPhoto(file,id);
+}
 
-  }else{
+if(index===""){
+nextMenu[cat].push(item);
+}else{
+nextMenu[cat][Number(index)]=item;
+}
 
-    item.price = Number(get("price").value||0);
+if(await saveMenu(nextMenu)){
+resetForm();
+render();
+}
 
-  }
-
-  const file = get("photo").files[0];
-
-  try{
-
-    if(file){
-
-      alert("Uploading photo. Please wait...");
-
-      item.imageUrl = await uploadProductPhoto(file,id);
-
-    }
-
-    if(index === ""){
-      nextMenu[cat].push(item);
-    }else{
-      nextMenu[cat][Number(index)] = item;
-    }
-
-    if(await saveMenu(nextMenu)){
-      resetForm();
-      render();
-    }
-
-  }catch(error){
-
-    alert("Photo upload failed: " + error.message);
-
-  }
+}catch(error){
+alert("Photo upload failed: "+error.message);
+}
 }
 
 async function removeItem(index){
 
-  if(!confirm("Delete this item?")) return;
+if(!confirm("Delete this item?"))return;
 
-  const nextMenu = JSON.parse(JSON.stringify(menu));
+const nextMenu=JSON.parse(JSON.stringify(menu));
+nextMenu[cat].splice(index,1);
 
-  nextMenu[cat].splice(index,1);
-
-  if(await saveMenu(nextMenu)){
-    render();
-  }
+if(await saveMenu(nextMenu))render();
 }
 
 async function saveTopping(){
 
-  const name = get("tname").value.trim();
+const name=get("tname").value.trim();
 
-  if(!name){
-    alert("Enter topping name");
-    return;
-  }
+if(!name){
+alert("Enter topping name");
+return;
+}
 
-  const nextMenu = JSON.parse(JSON.stringify(menu));
+const nextMenu=JSON.parse(JSON.stringify(menu));
 
-  nextMenu.toppings.push({
-    id:Date.now(),
-    name,
-    prices:{
-      "7":Number(get("t7").value||0),
-      "9":Number(get("t9").value||0),
-      "12":Number(get("t12").value||0)
-    }
-  });
+nextMenu.toppings.push({
+id:Date.now(),
+name,
+prices:{
+"7":Number(get("t7").value||0),
+"9":Number(get("t9").value||0),
+"12":Number(get("t12").value||0)
+}
+});
 
-  if(await saveMenu(nextMenu)){
-
-    get("tname").value = "";
-    get("t7").value = "";
-    get("t9").value = "";
-    get("t12").value = "";
-
-    render();
-
-  }
+if(await saveMenu(nextMenu)){
+get("tname").value="";
+get("t7").value="";
+get("t9").value="";
+get("t12").value="";
+render();
+}
 }
 
 async function removeTopping(index){
 
-  if(!confirm("Delete topping?")) return;
+if(!confirm("Delete topping?"))return;
 
-  const nextMenu = JSON.parse(JSON.stringify(menu));
+const nextMenu=JSON.parse(JSON.stringify(menu));
+nextMenu.toppings.splice(index,1);
 
-  nextMenu.toppings.splice(index,1);
-
-  if(await saveMenu(nextMenu)){
-    render();
-  }
+if(await saveMenu(nextMenu))render();
 }
 
 async function saveWA(){
 
-  const nextMenu = JSON.parse(JSON.stringify(menu));
+const nextMenu=JSON.parse(JSON.stringify(menu));
+nextMenu.settings.whatsapp=get("wa").value.replace(/\D/g,"");
 
-  nextMenu.settings = nextMenu.settings || {};
+if(await saveMenu(nextMenu)){
+get("wa").value=nextMenu.settings.whatsapp;
+}
+}
 
-  nextMenu.settings.whatsapp =
-    get("wa").value.replace(/\D/g,"");
+async function refreshMenu(){
 
-  if(await saveMenu(nextMenu)){
-    get("wa").value = nextMenu.settings.whatsapp;
-  }
-
+try{
+menu=prepareMenu(await api());
+render();
+alert("Menu data refreshed");
+}catch(error){
+alert("Refresh failed: "+error.message);
+}
 }
 
 </script>

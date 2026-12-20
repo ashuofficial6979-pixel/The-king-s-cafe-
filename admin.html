@@ -262,7 +262,28 @@ function renderList(){
 }
   
 renderToppings();
-showDebug();
+
+function showDebug(){
+
+  const data = (menu[cat] || []).filter(item =>
+    item && typeof item === "object"
+  );
+
+  get("debug").textContent =
+    "Selected Category: " + cat +
+    "\nCategory Name: " + cats[cat] +
+    "\nData Type: Array" +
+    "\nTotal Valid Items: " + data.length +
+    "\nItem Names: " + data.map(x => x.name || "Unnamed").join(", ") +
+    "\n\nAll Category Counts:\n" +
+    Object.keys(cats).map(k =>
+      cats[k] + ": " +
+      (Array.isArray(menu[k])
+        ? menu[k].filter(x => x && typeof x === "object").length
+        : 0)
+    ).join("\n");
+}
+  ;
 }
 
 function changeCategory(key){

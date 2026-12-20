@@ -226,7 +226,41 @@ get("heading").textContent="Add / Edit "+cats[cat];
 get("toppingCard").style.display=cat==="pizzas"?"block":"none";
 
 renderPriceInputs();
-renderList();
+
+function renderList(){
+
+  const data = (menu[cat] || []).filter(item =>
+    item && typeof item === "object"
+  );
+
+  get("list").innerHTML = data.map((item,index)=>`
+
+    <div class="item-card">
+
+      ${item.imageUrl
+        ? `<img class="item-photo" src="${escapeHTML(item.imageUrl)}" alt="Product photo">`
+        : `<small>No photo uploaded</small>`}
+
+      <b>${escapeHTML(item.name)}</b>
+      <br>
+
+      <small>
+      ${cat === "pizzas"
+        ? `7": ₹${item.prices?.["7"]||0} • 9": ₹${item.prices?.["9"]||0} • 12": ₹${item.prices?.["12"]||0}`
+        : "₹" + (item.price||0)}
+      </small>
+
+      <br>
+
+      <button onclick="editItem(${index})">Edit</button>
+      <button class="secondary" onclick="removeItem(${index})">Delete</button>
+
+    </div>
+
+  `).join("") || "<p>No items available.</p>";
+
+}
+  
 renderToppings();
 showDebug();
 }

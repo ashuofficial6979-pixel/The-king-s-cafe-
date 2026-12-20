@@ -246,6 +246,7 @@ function renderPriceInputs(){
 }
 
 function renderList(){
+  console.log("CATEGORY:", cat, "DATA:", menu[cat]);
 
   get("list").innerHTML =
     (menu[cat] || []).map((item,index)=>`

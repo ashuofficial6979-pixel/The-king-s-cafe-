@@ -425,13 +425,9 @@ renderProducts();
 }
 
 function items(){
-  const selectedCategory = category;
-  const selectedItems = menu[selectedCategory];
-
-  console.log("Selected Category:", selectedCategory);
-  console.log("Selected Items:", selectedItems);
-
-  return Array.isArray(selectedItems) ? selectedItems : [];
+  return Array.isArray(menu[category])
+    ? menu[category].filter(p => p && typeof p === "object")
+    : [];
 }
 
 function photoHTML(p){

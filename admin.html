@@ -196,85 +196,17 @@ return String(value??"").replace(/[&<>"']/g,c=>({
 }[c]));
 }
 
-function showDebug(){
-
-const data=menu[cat];
-const valid=Array.isArray(data);
-
-get("debug").textContent=
-"Selected Category: "+cat+
-"\nCategory Name: "+cats[cat]+
-"\nData Type: "+(valid?"Array":"Invalid")+
-"\nTotal Items: "+(valid?data.length:0)+
-"\nItem Names: "+(valid?data.map(x=>x.name).join(", "):"Invalid data")+
-"\n\nAll Category Counts:\n"+
-Object.keys(cats).map(k=>
-cats[k]+": "+(Array.isArray(menu[k])?menu[k].length:"Invalid")
-).join("\n");
-}
-
-function render(){
-
-get("tabs").innerHTML=
-Object.entries(cats).map(([key,value])=>`
-<button class="${cat===key?'active':''}"
-onclick="changeCategory('${key}')">${value}</button>
-`).join("");
-
-get("heading").textContent="Add / Edit "+cats[cat];
-
-get("toppingCard").style.display=cat==="pizzas"?"block":"none";
-
-renderPriceInputs();
-
-function renderList(){
-
-  const data = (menu[cat] || []).filter(item =>
-    item && typeof item === "object"
-  );
-
-  get("list").innerHTML = data.map((item,index)=>`
-
-    <div class="item-card">
-
-      ${item.imageUrl
-        ? `<img class="item-photo" src="${escapeHTML(item.imageUrl)}" alt="Product photo">`
-        : `<small>No photo uploaded</small>`}
-
-      <b>${escapeHTML(item.name)}</b>
-      <br>
-
-      <small>
-      ${cat === "pizzas"
-        ? `7": ₹${item.prices?.["7"]||0} • 9": ₹${item.prices?.["9"]||0} • 12": ₹${item.prices?.["12"]||0}`
-        : "₹" + (item.price||0)}
-      </small>
-
-      <br>
-
-      <button onclick="editItem(${index})">Edit</button>
-      <button class="secondary" onclick="removeItem(${index})">Delete</button>
-
-    </div>
-
-  `).join("") || "<p>No items available.</p>";
-
-}
-  
-renderToppings();
 
 function showDebug(){
 
-  const data = (menu[cat] || []).filter(item =>
-    item && typeof item === "object"
-  );
+  const data = Array.isArray(menu[cat]) ? menu[cat] : [];
+  const valid = data.filter(x => x && typeof x === "object");
 
   get("debug").textContent =
     "Selected Category: " + cat +
     "\nCategory Name: " + cats[cat] +
-    "\nData Type: Array" +
-    "\nTotal Valid Items: " + data.length +
-    "\nItem Names: " + data.map(x => x.name || "Unnamed").join(", ") +
+    "\nTotal Items: " + valid.length +
+    "\nItem Names: " + valid.map(x => x.name || "Unnamed").join(", ") +
     "\n\nAll Category Counts:\n" +
     Object.keys(cats).map(k =>
       cats[k] + ": " +
@@ -283,7 +215,25 @@ function showDebug(){
         : 0)
     ).join("\n");
 }
-  ;
+  
+
+function render(){
+
+  get("tabs").innerHTML =
+    Object.entries(cats).map(([key,value]) => `
+      <button class="${cat===key?'active':''}"
+      onclick="changeCategory('${key}')">${value}</button>
+    `).join("");
+
+  get("heading").textContent = "Add / Edit " + cats[cat];
+
+  get("toppingCard").style.display =
+    cat === "pizzas" ? "block" : "none";
+
+  renderPriceInputs();
+  renderList();
+  renderToppings();
+  showDebug();
 }
 
 function changeCategory(key){
@@ -313,26 +263,39 @@ get("priceFields").innerHTML=`
 }
 }
 
+
 function renderList(){
 
-const data=menu[cat];
+  const data = Array.isArray(menu[cat]) ? menu[cat] : [];
 
-get("list").innerHTML=data.map((item,index)=>`
-<div class="item-card">
-${item.imageUrl
-?`<img class="item-photo" src="${escapeHTML(item.imageUrl)}" alt="Product photo">`
-:"<small>No photo uploaded</small>"}
-<b>${escapeHTML(item.name)}</b>
-<br>
-<small>${cat==="pizzas"
-?`7": ₹${item.prices?.["7"]||0} • 9": ₹${item.prices?.["9"]||0} • 12": ₹${item.prices?.["12"]||0}`
-:"₹"+(item.price||0)}</small>
-<br>
-<button onclick="editItem(${index})">Edit</button>
-<button class="secondary" onclick="removeItem(${index})">Delete</button>
-</div>
-`).join("")||"<p>No items available.</p>";
+  get("list").innerHTML = data
+    .map((item,index) => ({item,index}))
+    .filter(x => x.item && typeof x.item === "object")
+    .map(({item,index}) => `
+      <div class="item-card">
+
+        ${item.imageUrl
+          ? `<img class="item-photo" src="${escapeHTML(item.imageUrl)}" alt="Product photo">`
+          : "<small>No photo uploaded</small>"}
+
+        <b>${escapeHTML(item.name || "Unnamed")}</b>
+        <br>
+
+        <small>
+        ${cat === "pizzas"
+          ? `7": ₹${item.prices?.["7"]||0} • 9": ₹${item.prices?.["9"]||0} • 12": ₹${item.prices?.["12"]||0}`
+          : "₹" + (item.price||0)}
+        </small>
+
+        <br>
+
+        <button onclick="editItem(${index})">Edit</button>
+        <button class="secondary" onclick="removeItem(${index})">Delete</button>
+
+      </div>
+    `).join("") || "<p>No items available.</p>";
 }
+  
 
 function renderToppings(){
 

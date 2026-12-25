@@ -214,13 +214,18 @@
       }
     }
   ],
-  "burgers": [],
-  "sandwiches": [],
-  "momos": [],
-  "starters": [],
-  "beverages": [],
-  "settings": {
-    "whatsapp": "919151379046",
+"burgers": [],
+"sandwiches": [],
+"momos": [],
+"starters": [],
+"beverages": [],
+"icecreams": [],
+"desserts": [],
+"slush": [],
+"pasta": [],
+"soups": [],
+"settings": {
+    "whatsapp": "918528243623",
     "storeName": "The King's Cafe"
   }
 }
